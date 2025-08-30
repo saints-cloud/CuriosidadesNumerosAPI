@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Curiosidades de Números</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121a2b;
+      --muted: #8aa0c6;
+      --accent: #5aa9ff;
+      --text: #eaf1ff;
+      --danger: #ff6b6b;
+      --success: #6bff6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; background: radial-gradient(1200px 800px at 70% -10%, #132036, var(--bg));
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+      color: var(--text);
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    h1 { font-weight: 800; letter-spacing: 0.2px; margin: 0 0 8px; }
+    p.lead { margin: 0 0 20px; color: var(--muted); }
+    .card { background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 18px; }
+    .row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 680px) { .row { grid-template-columns: 1.1fr 0.9fr 0.9fr; } }
+
+    label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+    input, select, button {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
+      background: #0f182a; color: var(--text); outline: none; font-size: 14px;
+    }
+    input::placeholder { color: #6f84a8; }
+    select { appearance: none; }
+    button { cursor: pointer; background: linear-gradient(180deg, #1b6cff, #1655c4); border: 0; font-weight: 700; letter-spacing: 0.2px; }
+    button.secondary { background: #152136; border: 1px solid rgba(255,255,255,0.12); font-weight: 600; }
+    button.ghost { background: transparent; border: 1px dashed rgba(255,255,255,0.2); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .controls { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; position: relative; }
+    @media (min-width: 680px) { .controls { grid-template-columns: 1fr auto auto; align-items: end; } }
+    .controls button { position: relative; z-index: 2; pointer-events: auto; }
+    @media (min-width: 680px) { .controls { grid-template-columns: 1fr auto auto; align-items: end; } }
+
+    .result { margin-top: 16px; padding: 16px; background: #0f182a; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; min-height: 80px; position: relative; }
+    .result p { margin: 0; line-height: 1.5; font-size: 16px; }
+    .muted { color: var(--muted); }
+    .error { color: var(--danger); }
+
+    .inline { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(90,169,255,0.1); color: var(--accent); font-size: 12px; border: 1px solid rgba(90,169,255,0.2); }
+
+    /* Histórico */
+    .history { margin-top: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); vertical-align: top; }
+    th { text-align: left; color: var(--muted); font-weight: 600; }
+    .nowrap { white-space: nowrap; }
+    .col-texto { max-width: 640px; }
+
+    .message-box {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+      padding: 12px 16px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .message-box-buttons { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Curiosidades de Números</h1>
+    <p class="lead">Use a <strong>Numbers API</strong> para descobrir fatos sobre <em>números</em>, <em>datas</em>, <em>anos</em> e curiosidades matemáticas.</p>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="mode">Modo</label>
+          <select id="mode">
+            <option value="trivia" selected>Trivia (curiosidades)</option>
+            <option value="math">Math (matemática)</option>
+            <option value="year">Year (anos)</option>
+            <option value="date">Date (datas)</option>
+          </select>
+        </div>
+
+        <div id="numberField">
+          <label for="number">Número</label>
+          <input id="number" type="number" placeholder="Ex.: 42" />
+          <div class="hint">Deixe vazio para usar <span class="tag">random</span>.</div>
+        </div>
+
+        <div id="dateField" style="display:none;">
+          <label>Data (mês/dia)</label>
+          <div class="inline">
+            <input id="month" type="number" min="1" max="12" placeholder="Mês (1–12)" />
+            <input id="day" type="number" min="1" max="31" placeholder="Dia (1–31)" />
+          </div>
+          <div class="hint">Ex.: 9/5 → 5 de setembro.</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="fetchBtn" type="button" onclick="window.fetchFact && window.fetchFact(false)">Buscar curiosidade</button>
+        <button id="randomBtn" class="secondary" type="button" onclick="window.fetchFact && window.fetchFact(true)">Surpreenda-me 🎲</button>
+        <button id="copyBtn" class="secondary" title="Copiar resultado" disabled>Copiar</button>
+      </div>
+
+      <div class="result" id="result">
+        <p class="muted">Nada por aqui ainda. Faça uma busca…</p>
+      </div>
+    </div>
+
+    <div class="card history">
+      <div class="actions" style="justify-content: space-between; align-items:center;">
+        <strong>Histórico</strong>
+        <div>
+          <button id="exportCsvBtn" class="ghost">Exportar CSV</button>
+          <button id="clearHistoryBtn" class="secondary">Limpar histórico</button>
+        </div>
+      </div>
+      <div class="hint">Os dados do histórico são salvos em nuvem para você.</div>
+      <div style="overflow:auto; margin-top:8px;">
+        <table id="historyTable">
+          <thead>
+            <tr>
+              <th class="nowrap">Quando</th>
+              <th>Entrada</th>
+              <th>Modo</th>
+              <th class="col-texto">Curiosidade</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:12px;">Dica: para <span class="tag">year</span>, use um ano (ex.: 1998). Para <span class="tag">math</span> e <span class="tag">trivia</span>, use qualquer inteiro. Para <span class="tag">date</span>, informe mês e dia.</p>
+    <div style="margin-top: 12px; font-size: 10px; color: var(--muted);">ID do usuário: <span id="userIdDisplay" style="font-family: monospace;">Aguardando...</span></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithCustomToken, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, query, onSnapshot, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    setLogLevel('debug'); // Ativa logs de debug do Firestore
+
+    const modeEl = document.getElementById('mode');
+    const numberField = document.getElementById('numberField');
+    const dateField = document.getElementById('dateField');
+    const numberEl = document.getElementById('number');
+    const monthEl = document.getElementById('month');
+    const dayEl = document.getElementById('day');
+    const fetchBtn = document.getElementById('fetchBtn');
+    const randomBtn = document.getElementById('randomBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const resultEl = document.getElementById('result');
+    const historyTableBody = document.querySelector('#historyTable tbody');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const userIdDisplay = document.getElementById('userIdDisplay');
+    
+    // Variáveis globais fornecidas pelo ambiente
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    let db;
+    let auth;
+    let userId;
+    let historyCollection;
+    let isAuthReady = false;
+
+    if (firebaseConfig) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+
+      // Autenticação com o token fornecido, ou anonimamente
+      if (initialAuthToken) {
+        signInWithCustomToken(auth, initialAuthToken)
+          .then(userCredential => {
+            userId = userCredential.user.uid;
+            userIdDisplay.textContent = userId;
+            isAuthReady = true;
+            initializeFirestore();
+          })
+          .catch(error => {
+            console.error("Falha na autenticação com o token customizado:", error);
+            signInAnonymously(auth)
+              .then(anonUserCredential => {
+                userId = anonUserCredential.user.uid;
+                userIdDisplay.textContent = userId;
+                isAuthReady = true;
+                initializeFirestore();
+              });
+          });
+      } else {
+        signInAnonymously(auth)
+          .then(anonUserCredential => {
+            userId = anonUserCredential.user.uid;
+            userIdDisplay.textContent = userId;
+            isAuthReady = true;
+            initializeFirestore();
+          });
+      }
+    }
+
+    function initializeFirestore() {
+      if (db && userId) {
+        historyCollection = collection(db, `artifacts/${appId}/users/${userId}/history`);
+        // Escuta em tempo real as mudanças na coleção
+        onSnapshot(historyCollection, (snapshot) => {
+          const list = [];
+          snapshot.forEach(doc => {
+            list.push({ id: doc.id, ...doc.data() });
+          });
+          renderHistory(list.sort((a,b) => b.ts - a.ts)); // Ordena por data (últimos primeiro)
+        }, (error) => {
+          console.error("Erro ao ouvir o histórico: ", error);
+          showMessage("Erro ao carregar histórico.", true);
+        });
+      }
+    }
+
+    // Exponho funções no escopo global para garantir que os botões inline funcionem
+    window.fetchFact = fetchFact;
+
+    // [CORS helper] Encaminha por proxy.
+    // Cadeia de proxies + timeout para fallback automático
+    function normalizeHttp(url){ return url.replace(/^https:\/\//, 'http://'); }
+    function withProxy(baseUrl, proxy){
+      const u = normalizeHttp(baseUrl);
+      if (proxy === 'r.jina.ai') return `https://r.jina.ai/${u}`;
+      if (proxy === 'isomorphic') return `https://cors.isomorphic-git.org/${u}`;
+      return u; // sem proxy
+    }
+    function fetchWithTimeout(resource, options = {}){
+      const { timeout = 8000 } = options;
+      return Promise.race([
+        fetch(resource, options),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), timeout))
+      ]);
+    }
+    async function fetchWithFallback(baseUrl, options){
+      const chain = ['r.jina.ai', 'isomorphic', 'none'];
+      let lastErr;
+      for (const p of chain){
+        const finalUrl = withProxy(baseUrl, p);
+        try {
+          const res = await fetchWithTimeout(finalUrl, options);
+          if (res && res.ok) return res;
+          lastErr = new Error(`HTTP ${res.status}`);
+        } catch (e){ lastErr = e; }
+      }
+      throw lastErr || new Error('Falha ao buscar');
+    }
+
+    // ===================== Loading & UI =====================
+    function setLoading(isLoading) {
+      fetchBtn.disabled = isLoading; randomBtn.disabled = isLoading;
+      fetchBtn.textContent = isLoading ? 'Buscando…' : 'Buscar curiosidade';
+    }
+
+    function showMessage(html, isError = false) {
+      resultEl.innerHTML = `<p class="${isError ? 'error' : ''}">${html}</p>`;
+      copyBtn.disabled = isError || !html;
+    }
+
+    function buildEndpoint(useRandom = false) {
+      const mode = modeEl.value;
+      if (mode === 'date') {
+        const m = parseInt(monthEl.value, 10);
+        const d = parseInt(dayEl.value, 10);
+        if (!useRandom && (!m || !d)) throw new Error('Informe mês e dia.');
+        const path = useRandom ? 'random/date' : `${m}/${d}/date`;
+        return `https://numbersapi.com/${path}`;
+      }
+      const value = numberEl.value;
+      const base = useRandom || value === '' ? 'random' : value;
+      return `https://numbersapi.com/${base}/${mode}`;
+    }
+
+    // ===================== Histórico (Firestore) =====================
+    async function addToHistory(entry) {
+      if (!isAuthReady) return console.error("Firestore não está pronto.");
+      try {
+        await addDoc(historyCollection, {
+          ts: Date.now(),
+          mode: entry.mode,
+          input: entry.input,
+          text: entry.text,
+        });
+      } catch (e) {
+        console.error("Erro ao adicionar documento: ", e);
+      }
+    }
+
+    function renderHistory(list) {
+      if (!historyTableBody) return;
+      historyTableBody.innerHTML = list.map(item => {
+        const when = new Date(item.ts).toLocaleString();
+        const input = item.input || 'random';
+        return `<tr>
+          <td class="nowrap">${when}</td>
+          <td>${input}</td>
+          <td>${item.mode}</td>
+          <td>${item.text}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function clearHistory() {
+      if (!isAuthReady) return;
+      const q = query(historyCollection);
+      const snapshot = await getDocs(q);
+      const batch = [];
+      snapshot.forEach(doc => {
+        batch.push(deleteDoc(doc.ref));
+      });
+      try {
+        await Promise.all(batch);
+        showMessage('<p class="muted">Histórico limpo com sucesso!</p>');
+      } catch (e) {
+        console.error("Erro ao limpar histórico: ", e);
+        showMessage('<p class="error">Erro ao limpar histórico.</p>', true);
+      }
+    }
+
+    function exportCsv() {
+      // Como o histórico é re-renderizado com o onSnapshot,
+      // a lista já está disponível na UI, mas vamos pegá-la do Firestore
+      if (!isAuthReady) {
+        showMessage('Aguarde a conexão com o banco de dados.', true);
+        return;
+      }
+      getDocs(historyCollection).then(snapshot => {
+        const list = snapshot.docs.map(doc => doc.data());
+        if (!list.length) {
+          showMessage('<p class="muted">Não há itens para exportar.</p>');
+          return;
+        }
+        const header = ['quando','entrada','modo','texto'];
+        const rows = list.map(i => [
+          new Date(i.ts).toISOString(),
+          (i.input || 'random').toString().replace(/"/g,'""'),
+          i.mode,
+          i.text.replace(/"/g,'""')
+        ]);
+        const csv = [header, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'historico-curiosidades.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+        showMessage('<p class="success">Histórico exportado com sucesso!</p>');
+      }).catch(e => {
+        console.error("Erro ao exportar histórico: ", e);
+        showMessage('<p class="error">Erro ao exportar histórico.</p>', true);
+      });
+    }
+
+    // ===================== Fetch =====================
+    async function fetchFact(useRandom = false) {
+      setLoading(true);
+      showMessage('<span class="muted">Carregando…</span>');
+      try {
+        const url = buildEndpoint(useRandom);
+        const res = await fetchWithFallback(url, { headers: { 'Accept': 'text/plain' }, timeout: 8000 });
+        if (!res.ok) throw new Error('Falha ao buscar dados.');
+        const text = await res.text();
+        showMessage(text);
+
+        const mode = modeEl.value;
+        const input = mode === 'date'
+          ? `${monthEl.value || '??'}/${dayEl.value || '??'}`
+          : (numberEl.value || (useRandom ? 'random' : ''));
+        addToHistory({ mode, input, text });
+      } catch (err) {
+        showMessage('Erro: ' + err.message, true);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // ===================== Eventos =====================
+    modeEl.addEventListener('change', () => {
+      const mode = modeEl.value;
+      const isDate = mode === 'date';
+      dateField.style.display = isDate ? 'block' : 'none';
+      numberField.style.display = isDate ? 'none' : 'block';
+    });
+
+    fetchBtn.disabled = false;
+    randomBtn.disabled = false;
+
+    copyBtn.addEventListener('click', async () => {
+      const text = resultEl.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = 'Copiado!';
+        setTimeout(() => (copyBtn.textContent = 'Copiar'), 1200);
+      } catch {
+        showMessage('<p class="error">Não foi possível copiar. Selecione e copie manualmente.</p>', true);
+      }
+    });
+
+    // Subtitui a função confirm() por uma modal
+    let confirmBox = null;
+    clearHistoryBtn.addEventListener('click', () => {
+      if (confirmBox) { confirmBox.remove(); confirmBox = null; }
+      const actionsEl = document.querySelector('.history .actions');
+      confirmBox = document.createElement('div');
+      confirmBox.className = 'message-box';
+      confirmBox.innerHTML = `
+        <span>Tem certeza que deseja limpar o histórico?</span>
+        <div class="message-box-buttons">
+          <button class="secondary" id="confirmClearYes">Sim</button>
+          <button class="secondary" id="confirmClearNo">Não</button>
+        </div>
+      `;
+      actionsEl.parentNode.insertBefore(confirmBox, actionsEl.nextSibling);
+
+      document.getElementById('confirmClearYes').addEventListener('click', () => {
+        clearHistory();
+        confirmBox.remove();
+        confirmBox = null;
+      });
+      document.getElementById('confirmClearNo').addEventListener('click', () => {
+        confirmBox.remove();
+        confirmBox = null;
+      });
+    });
+
+    exportCsvBtn.addEventListener('click', exportCsv);
+
+    // UX: Enter para buscar
+    [numberEl, monthEl, dayEl].forEach(el => {
+      if (!el) return;
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') fetchFact(false);
+      });
+    });
+  </script>
+</body>
+</html>
